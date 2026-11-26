@@ -36,35 +36,37 @@ hl.monitor({
 ---- DISPLAY SHORTCUTS  ----
 ----------------------------
 local lid_closed = false
-local suppress_next_removed = false
 local built_in_disabled = false
+
+local function has_external_monitor(excluded_output)
+	for _, monitor in ipairs(hl.get_monitors()) do
+		if monitor.name ~= BUILT_IN_OUTPUT and monitor.name ~= excluded_output then return true end
+	end
+	return false
+end
 
 local function notify_no_external_monitor()
 	hl.notification.create({ text = "No external monitor detected", timeout = timeout.medium })
 end
 
 hl.bind("switch:on:Lid Switch", function()
-	local monitors = hl.get_monitors()
 	lid_closed = true
-	if #monitors == 1 and not built_in_disabled then
+	if not has_external_monitor() then
 		hl.dispatch(hl.dsp.exec_cmd(noct_prefix .. " session lock-and-suspend"))
 	else
-		-- Disabling BUILT_IN_OUTPUT emits monitor.removed. Use the same one-shot guard as
-		-- the manual toggle so it is not mistaken for an external unplug.
-		suppress_next_removed = true
 		hl.monitor({ output = BUILT_IN_OUTPUT, disabled = true })
 	end
-end, { locked = true })
+end, { locked = true, submap_universal = true, ignore_mods = true })
 
 hl.bind("switch:off:Lid Switch", function()
 	lid_closed = false
+	built_in_disabled = false
 	hl.monitor({ output = BUILT_IN_OUTPUT, disabled = false })
-	hl.exec_cmd("hyprctl reload")
-end, { locked = true })
+	hl.dispatch(hl.dsp.reload_config())
+end, { locked = true, submap_universal = true, ignore_mods = true })
 
 local function toggle_built_in_display()
-	local monitors = hl.get_monitors()
-	if #monitors == 1 and monitors[1].name == BUILT_IN_OUTPUT then
+	if not has_external_monitor() then
 		notify_no_external_monitor()
 		return
 	end
@@ -72,7 +74,6 @@ local function toggle_built_in_display()
 	if lid_closed then return end
 
 	built_in_disabled = not built_in_disabled
-	if built_in_disabled then suppress_next_removed = true end
 	hl.monitor({ output = BUILT_IN_OUTPUT, disabled = built_in_disabled })
 end
 
@@ -135,17 +136,15 @@ hl.define_submap("displayControl", "reset", function()
 	)
 end)
 
-hl.on("monitor.removed", function()
-	if suppress_next_removed then
-		suppress_next_removed = false
-		return
-	end
+hl.on("monitor.removed", function(monitor)
+	-- Panel disable events are not external unplugs, regardless of event order.
+	if monitor.name == BUILT_IN_OUTPUT then return end
 
 	if not lid_closed then
 		built_in_disabled = false
 		hl.monitor({ output = BUILT_IN_OUTPUT, disabled = built_in_disabled })
-		hl.exec_cmd("hyprctl reload")
-	else
-		hl.dsp.exec_cmd(noct_prefix .. " session lock-and-suspend")
+		hl.dispatch(hl.dsp.reload_config())
+	elseif not has_external_monitor(monitor.name) then
+		hl.dispatch(hl.dsp.exec_cmd(noct_prefix .. " session lock-and-suspend"))
 	end
 end)
