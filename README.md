@@ -64,11 +64,17 @@ session environment and long-lived daemons.
 | `SUPER + CTRL + T` | Layout `scrolling` ↔ `dwindle` |
 | `SUPER + SHIFT + T` | Swap monitors |
 | `SUPER + ALT + T` | Workspace to next monitor |
-| `SUPER + V` | Float toggle + halve to monitor size |
+| `SUPER + V` | Float toggle; half-monitor size initially, then restore saved floating size/position |
 | `SUPER + F` | Fullscreen toggle (helium/brave keep sidebar) |
 | `SUPER + S` / `SHIFT + S` | Special `magic` show / send |
 | Overview `T` / `SHIFT + T` | Same split/layout toggles inside overview |
 | `SUPER + P`, then `T` | Built-in panel on/off |
+
+`SUPER + V` saves floating geometry when returning a window to tiling. The
+saved position is relative to its monitor and is kept across config reloads;
+restoring on a smaller monitor clamps the window to fit. Windows already
+floating keep their own size when first tiled. Fullscreen toggles leave saved
+floating geometry untouched.
 
 ## Focus with `SUPER + H J K L`
 

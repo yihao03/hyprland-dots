@@ -211,4 +211,63 @@ function M.toggle_fullscreen()
 	hl.dispatch(hl.dsp.window.fullscreen_state(opts))
 end
 
+local FLOAT_GEOMETRY_TAG = "hypr-float:"
+
+local function floating_geometry(window)
+	for _, tag in ipairs(window.tags) do
+		local x, y, width, height = tag:match("^hypr%-float:([%-]?%d+):([%-]?%d+):(%d+):(%d+)$")
+		if x and tonumber(width) > 0 and tonumber(height) > 0 then
+			return { x = tonumber(x), y = tonumber(y), width = tonumber(width), height = tonumber(height) }
+		end
+	end
+end
+
+local function remember_floating_geometry(window, monitor)
+	for _, tag in ipairs(window.tags) do
+		if tag:sub(1, #FLOAT_GEOMETRY_TAG) == FLOAT_GEOMETRY_TAG then
+			hl.dispatch(hl.dsp.window.tag({ window = window, tag = "-" .. tag }))
+		end
+	end
+	local tag = string.format(
+		"%s%d:%d:%d:%d",
+		FLOAT_GEOMETRY_TAG,
+		window.at.x - monitor.position.x,
+		window.at.y - monitor.position.y,
+		window.size.x,
+		window.size.y
+	)
+	hl.dispatch(hl.dsp.window.tag({ window = window, tag = "+" .. tag }))
+end
+
+-- Save on the way into tiling; restore on the way out. Native window tags
+-- retain the geometry across Lua reloads and disappear with the window.
+function M.toggle_floating()
+	local window = hl.get_active_window()
+	if not window then return end
+	local monitor = window.monitor
+	local was_floating = window.floating
+	if was_floating and monitor and window.fullscreen == 0 then remember_floating_geometry(window, monitor) end
+
+	hl.dispatch(hl.dsp.window.float({ action = "toggle", window = window }))
+	if was_floating or not window.floating or window.fullscreen ~= 0 then return end
+	monitor = window.monitor
+	if not monitor then return end
+
+	local geometry = floating_geometry(window)
+	if not geometry then
+		-- Preserve the existing first-float size; later toggles keep the user's size.
+		hl.dispatch(hl.dsp.window.resize({ window = window, x = monitor.width / 2, y = monitor.height / 2 }))
+		return
+	end
+
+	local width, height = monitor.width / monitor.scale, monitor.height / monitor.scale
+	if monitor.transform % 2 == 1 then width, height = height, width end
+	local restored_width = math.min(geometry.width, width)
+	local restored_height = math.min(geometry.height, height)
+	local x = monitor.position.x + math.max(0, math.min(geometry.x, width - restored_width))
+	local y = monitor.position.y + math.max(0, math.min(geometry.y, height - restored_height))
+	hl.dispatch(hl.dsp.window.resize({ window = window, x = restored_width, y = restored_height }))
+	hl.dispatch(hl.dsp.window.move({ window = window, x = x, y = y }))
+end
+
 return M

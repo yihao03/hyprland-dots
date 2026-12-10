@@ -70,11 +70,7 @@ hl.gesture({
 })
 
 -- Windowing controls
-hl.bind(main_mod .. " + V", function()
-	hl.dispatch(hl.dsp.window.float({ toggle = true }))
-	local monitor = hl.get_active_monitor()
-	if monitor then hl.dispatch(hl.dsp.window.resize({ x = monitor.width / 2, y = monitor.height / 2 })) end
-end)
+hl.bind(main_mod .. " + V", utils.toggle_floating)
 hl.bind(
 	main_mod .. " + T",
 	layout_binding({
