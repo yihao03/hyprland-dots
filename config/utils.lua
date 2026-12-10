@@ -127,6 +127,7 @@ function M.move_workspace_id(direction)
 	if not ws then return end
 
 	local curr_id = ws.id
+	if not curr_id then return end -- Named workspaces have no numeric position to reorder.
 	local target_id = curr_id + direction
 	if target_id < 1 then return end
 
@@ -144,40 +145,58 @@ function M.move_workspace_id(direction)
 	end
 end
 
--- Compact workspace IDs to 1..N, ordered by monitor name, then ID.
+-- Drop empty workspaces, then compact IDs by monitor name and original ID.
 function M.organize_workspaces()
 	local by_monitor = {}
 	local monitor_names = {}
 	local max_id = 0
 	for _, ws in ipairs(hl.get_workspaces()) do
-		if ws.id >= 1 and ws.monitor then
+		-- Special and named workspaces have no numeric ID in Hyprland 0.57.
+		if ws.id and ws.id >= 1 and ws.monitor then
 			max_id = math.max(max_id, ws.id)
 			local monitor_name = ws.monitor.name
 			if not by_monitor[monitor_name] then
 				by_monitor[monitor_name] = {}
 				table.insert(monitor_names, monitor_name)
 			end
-			table.insert(by_monitor[monitor_name], ws.id)
+			table.insert(by_monitor[monitor_name], ws)
 		end
 	end
 
 	table.sort(monitor_names)
 	local workspace_ids = {}
+	local next_temp_id = max_id + 1
 	for _, monitor_name in ipairs(monitor_names) do
 		local group = by_monitor[monitor_name]
-		table.sort(group)
-		for _, workspace_id in ipairs(group) do
-			table.insert(workspace_ids, workspace_id)
+		table.sort(group, function(a, b) return a.id < b.id end)
+		local monitor = group[1].monitor
+		local active = monitor.active_workspace
+		if active and active.id and active.is_empty and not active.is_persistent then
+			for _, ws in ipairs(group) do
+				if not ws.is_empty then
+					-- Switching lets Hyprland release the empty workspace without
+					-- changing the focused monitor or moving any windows.
+					monitor:set_workspace(ws)
+					break
+				end
+			end
+		end
+
+		for _, ws in ipairs(group) do
+			-- Switching may already have destroyed the old empty workspace.
+			if ws.id then
+				local keep = not ws.is_empty or ws.is_persistent or ws.active
+				-- Stage even discarded empties until Hyprland releases them,
+				-- so they cannot occupy an ID needed by a retained workspace.
+				hl.dispatch(hl.dsp.workspace.change_id({ workspace = ws, id = next_temp_id }))
+				if keep then table.insert(workspace_ids, next_temp_id) end
+				next_temp_id = next_temp_id + 1
+			end
 		end
 	end
 
-	-- Stage above existing IDs so renumbering cannot collide.
-	local first_temp_id = max_id + 1
 	for index, workspace_id in ipairs(workspace_ids) do
-		hl.dispatch(hl.dsp.workspace.change_id({ workspace = workspace_id, id = first_temp_id + index - 1 }))
-	end
-	for index = 1, #workspace_ids do
-		hl.dispatch(hl.dsp.workspace.change_id({ workspace = first_temp_id + index - 1, id = index }))
+		hl.dispatch(hl.dsp.workspace.change_id({ workspace = workspace_id, id = index }))
 	end
 end
 

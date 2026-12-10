@@ -106,7 +106,11 @@ Mouse: `SUPER + mouse:272` drag, `ALT + mouse:272` resize.
 | `SUPER + SHIFT + mouse_down / up` | Prev / next workspace |
 | `SUPER + ALT + E` | Empty workspace on current monitor |
 | `SUPER + CTRL + J / K` | Reorder workspace ID ±1 within monitor (swap or create) |
-| `SUPER + CTRL + O` | Renumber all IDs grouped by monitor |
+| `SUPER + CTRL + O` | Remove empty workspaces and renumber IDs grouped by monitor |
+
+Organizing switches an empty workspace to the lowest populated workspace on
+the same monitor. A monitor with no populated workspaces keeps its active empty
+workspace. Persistent, named and special workspaces are preserved.
 
 ## Move-window mode (`SUPER + M`)
 
