@@ -21,11 +21,9 @@ hl.window_rule({
 		fullscreen = false,
 		pin = false,
 	},
-
 	no_focus = true,
 })
 
--- Layer rules also return a handle.
 hl.layer_rule({
 	name = "noctalia",
 	match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd)$" },
@@ -43,13 +41,11 @@ hl.layer_rule({
 hl.window_rule({
 	match = { initial_title = "Noctalia Settings" },
 	no_screen_share = true,
-	workspace = "current",
 })
 
 hl.window_rule({
 	match = { class = "eu.betterbird.Betterbird", initial_title = "negative:.*Betterbird|Write.*" },
 	float = true,
-	workspace = "current",
 })
 
 hl.window_rule({
@@ -60,7 +56,6 @@ hl.window_rule({
 
 hl.window_rule({
 	match = { initial_class = "com.mitchellh.ghostty" },
-	workspace = "current",
 })
 
 hl.window_rule({
@@ -69,7 +64,6 @@ hl.window_rule({
 		title = "Media viewer",
 	},
 	float = true,
-	workspace = "current",
 	fullscreen = true,
 })
 
@@ -99,16 +93,10 @@ hl.window_rule({
 	opacity = 0.5,
 })
 
--- onlyoffice
-hl.window_rule({
-	match = { class = "DesktopEditors" },
-	center = true,
-})
-
 -- libreoffice
 hl.window_rule({
-	match = { class = "libreoffice-impress" },
-	scrolling_width = 1,
+	match = { class = "libreoffice-.*" },
+	suppress_event = "maximize",
 })
 
 hl.window_rule({
@@ -123,16 +111,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	match = { class = "com.github.xournalpp.xournalpp" },
-	workspace = "current",
-})
-
-hl.window_rule({
 	match = { class = "granola", title = "Nub" },
 	move = { "(monitor_w * 0.95)", "30" },
 	pin = true,
 	decorate = false,
 	no_blur = true,
+	no_initial_focus = true,
+	suppress_event = "activate activatefocus",
 })
 
 hl.window_rule({
@@ -140,5 +125,10 @@ hl.window_rule({
 	float = true,
 	rounding = 18,
 	rounding_power = 3.5,
-	size = { "(monitor_w * 0.5)", "(monitor_h * 0.5)" },
+	size = { "(monitor_w * 0.7)", "(monitor_h * 0.7)" },
+})
+
+hl.window_rule({
+	match = { title = "Celluloid" },
+	suppress_event = "maximize",
 })
