@@ -10,9 +10,15 @@ local timeout = constants.timeout
 local BUILT_IN_OUTPUT = "eDP-1"
 
 hl.monitor({
+	output = "TABLET-1",
+	mode = "2360x1640@60",
+	scale = 1.6,
+})
+
+hl.monitor({
 	output = "desc:Acer Technologies EK221Q H 1335088483W01",
 	mode = "1920x1080@100",
-	position = "auto-center-up",
+	position = "auto-center-right",
 })
 
 hl.monitor({
