@@ -40,23 +40,8 @@ function M.toggle_tiled_layout()
 	if not workspace then return end
 
 	local next_layout = workspace.tiled_layout == "scrolling" and "dwindle" or "scrolling"
-	local selector = workspace.special and tostring(workspace.name) or tostring(workspace.id)
-	hl.workspace_rule({ workspace = selector, layout = next_layout })
+	hl.workspace_rule({ workspace = workspace.addressable_name, layout = next_layout })
 	hl.notification.create({ text = "Layout: " .. next_layout, timeout = timeout.short })
-end
-
-function M.window_x(win)
-	local at = win.at
-	return type(at) == "table" and (at.x or at[1]) or at
-end
-function M.window_y(win)
-	local at = win.at
-	return type(at) == "table" and (at.y or at[2]) or 0
-end
-
-local function window_size(win, axis)
-	local size = win.size
-	return type(size) == "table" and (size[axis] or size[axis == "x" and 1 or 2]) or size
 end
 
 function M.has_neighbor(axis, cmp)
@@ -66,17 +51,15 @@ function M.has_neighbor(axis, cmp)
 	-- so they are invisible to neighbor detection in both roles.
 	if not workspace or not win or win.floating then return false end
 
-	local along = axis == "x" and M.window_x or M.window_y
-	local across = axis == "x" and M.window_y or M.window_x
 	local cross_axis = axis == "x" and "y" or "x"
 
-	local position = along(win)
-	local cross_start = across(win)
-	local cross_end = cross_start + window_size(win, cross_axis)
+	local position = win.at[axis]
+	local cross_start = win.at[cross_axis]
+	local cross_end = cross_start + win.size[cross_axis]
 	for _, candidate in ipairs(workspace:get_windows()) do
-		if candidate.address ~= win.address and not candidate.floating and cmp(along(candidate), position) then
-			local candidate_start = across(candidate)
-			local candidate_end = candidate_start + window_size(candidate, cross_axis)
+		if candidate.address ~= win.address and not candidate.floating and cmp(candidate.at[axis], position) then
+			local candidate_start = candidate.at[cross_axis]
+			local candidate_end = candidate_start + candidate.size[cross_axis]
 			-- A neighbor must overlap perpendicular to the movement direction.
 			if candidate_start < cross_end and candidate_end > cross_start then return true end
 		end
