@@ -26,6 +26,7 @@ hl.bind(main_mod .. " + W", hl.dsp.window.close())
 hl.bind(main_mod .. " + CTRL + W", hl.dsp.window.signal({ signal = 9 })) -- SIGKILL
 hl.bind(main_mod .. " + SHIFT + W", hl.dsp.window.signal({ signal = 3 })) -- SIGQUIT
 hl.bind(main_mod .. " + E", utils.launch_app(constants.file_manager))
+hl.bind(main_mod .. " + SHIFT + E", utils.launch_app("nautilus-resume"))
 
 -- noctalia commands
 hl.bind(main_mod .. " + CTRL + L", hl.dsp.exec_cmd(constants.noct_prefix .. " panel-toggle session"))
@@ -38,10 +39,14 @@ hl.bind("ALT + Tab", function()
 	end
 	hl.dispatch(hl.dsp.exec_cmd(constants.noct_prefix .. " window-switcher"))
 end, { non_consuming = true })
-hl.bind(main_mod .. " + SHIFT + F23", hl.dsp.exec_cmd(constants.menu))
+-- Hyprland matches the unmodified symbol; Copilot's shifted symbol is XF86Assistant.
+hl.bind(main_mod .. " + SHIFT + XF86TouchpadOff", hl.dsp.exec_cmd(constants.menu))
 
 -- Stop the UWSM session gracefully.
 hl.bind(main_mod .. " + CTRL + Q", hl.dsp.exec_cmd("uwsm stop"))
+
+-- Keep display recovery available while locked or inside a submap.
+hl.bind(main_mod .. " + R", hl.dsp.reload_config(), { locked = true, submap_universal = true })
 
 if default_layout == "dwindle" then
 	hl.gesture({
@@ -300,3 +305,4 @@ hl.bind("XF86Calculator", hl.dsp.exec_cmd(noct_prefix .. " media toggle"), { loc
 
 -- Printscreen
 hl.bind("Print", hl.dsp.exec_cmd(noct_prefix .. " screenshot-region"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(noct_prefix .. " screenshot-annotate"))

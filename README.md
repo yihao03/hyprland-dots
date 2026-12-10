@@ -39,8 +39,14 @@ session environment and long-lived daemons.
 | ---- | ------ |
 | `SUPER + Q` | Terminal |
 | `SUPER + B` / `SHIFT + B` | Browser / incognito |
-| `SUPER + E` | File manager |
+| `SUPER + E` | Files: default Nautilus behavior |
+| `SUPER + SHIFT + E` | Files: focus existing window / restore last folder |
+| `SUPER + R` | Reload configuration (also while locked or in a submap) |
 | `SUPER + W` / `CTRL + W` / `SHIFT + W` | Close / SIGKILL / SIGQUIT |
+
+The resume shortcut uses the standalone native `nautilus-resume` extension maintained in
+`~/dotfiles/scripts/nautilus-resume`. It remembers local folders, skipping Home
+and excluding dot-prefixed paths by default. Run `nautilus-resume --settings` to configure it.
 
 ## Noctalia and media
 
@@ -50,7 +56,7 @@ session environment and long-lived daemons.
 | `SUPER + CTRL + L` | Session |
 | `SUPER + SHIFT + V` | Clipboard |
 | `ALT + Tab` | Window-switcher (skipped if already open) |
-| `SUPER + SHIFT + F23` | Launcher menu |
+| Copilot (`SUPER + SHIFT + XF86TouchpadOff`) | Launcher menu |
 | `Print` | Region screenshot |
 | `XF86AudioRaise/LowerVolume`, `Mute`, `MicMute` | `wpctl` volume (locked, repeating) |
 | `XF86MonBrightnessUp/Down` | Noctalia brightness ±5 (locked, repeating) |
