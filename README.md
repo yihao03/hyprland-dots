@@ -127,6 +127,9 @@ Mouse: `SUPER + mouse:272` drag, `ALT + mouse:272` resize.
 
 Lid closed + lone panel → lock-and-suspend; docked → disable built-in.
 Unplug re-enables it and reloads, unless the lid is closed.
+Lid decisions read the current kernel state, including after config reloads;
+an unreadable lid state is treated as open. The panel toggle reads its current
+enabled state from Hyprland.
 
 ## Overview mode (`SUPER + Tab`)
 
