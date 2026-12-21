@@ -8,10 +8,4 @@ M.browser = "brave-origin-nightly"
 M.main_mod = "SUPER" -- Sets "Windows" key as main modifier
 M.default_layout = "scrolling" -- "dwindle", "master", "scrolling"
 
-M.timeout = {
-	short = 1500,
-	medium = 3000,
-	long = 5000,
-}
-
 return M

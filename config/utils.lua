@@ -33,10 +33,7 @@ function M.layout_binding(actions)
 		elseif action then
 			hl.dispatch(action)
 		else
-			hl.notification.create({
-				text = "No action defined for layout: " .. workspace.tiled_layout,
-				timeout = timeout.short,
-			})
+			M.show_osd("No action defined for layout: " .. workspace.tiled_layout, "layout")
 		end
 	end
 end
@@ -47,7 +44,7 @@ function M.toggle_tiled_layout()
 
 	local next_layout = workspace.tiled_layout == "scrolling" and "dwindle" or "scrolling"
 	hl.workspace_rule({ workspace = workspace.addressable_name, layout = next_layout })
-	hl.notification.create({ text = "Layout: " .. next_layout, timeout = timeout.short })
+	M.show_osd("Layout: " .. next_layout, "layout")
 end
 
 function M.has_neighbor(axis, cmp)
@@ -267,7 +264,9 @@ function M.toggle_floating()
 	end
 
 	local width, height = monitor.width / monitor.scale, monitor.height / monitor.scale
-	if monitor.transform % 2 == 1 then width, height = height, width end
+	if monitor.transform % 2 == 1 then
+		width, height = height, width
+	end
 	local restored_width = math.min(geometry.width, width)
 	local restored_height = math.min(geometry.height, height)
 	local x = monitor.position.x + math.max(0, math.min(geometry.x, width - restored_width))

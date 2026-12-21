@@ -16,7 +16,6 @@ local constants = require("config.constants")
 local default_layout = constants.default_layout
 local main_mod = constants.main_mod
 local noct_prefix = constants.noct_prefix
-local timeout = constants.timeout
 
 -- Open apps in their own systemd scopes.
 hl.bind(main_mod .. " + Q", utils.launch_app(constants.terminal))
@@ -235,17 +234,17 @@ hl.bind(main_mod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:ma
 
 -- organize workspaces
 hl.bind(main_mod .. " + CTRL + O", function()
-	hl.notification.create({ text = "Organizing workspaces", timeout = timeout.medium })
+	utils.show_osd("Organizing workspaces", "device-desktop-check")
 	organize_workspaces()
 end)
 
 -- Move windows to workspace
 hl.bind(main_mod .. " + M", function()
 	if hl.get_active_window() == nil then
-		hl.notification.create({ text = "No active window", timeout = timeout.medium })
+		utils.show_osd("No active window", "browser-x")
 		return
 	end
-	hl.notification.create({ text = "Select workspace to move window to", timeout = timeout.medium })
+	utils.show_osd("Select workspace", "browser-plus")
 	hl.dispatch(hl.dsp.submap("moveToWorkspace"))
 end)
 
@@ -264,7 +263,7 @@ hl.define_submap("moveToWorkspace", function()
 	end)
 
 	hl.bind("escape", function()
-		hl.notification.create({ text = "Escaped moving window", timeout = timeout.short })
+		utils.show_osd("Escaped moving window", "browser-check")
 		hl.dispatch(hl.dsp.submap("reset"))
 	end)
 end)
