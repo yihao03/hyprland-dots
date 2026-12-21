@@ -28,23 +28,23 @@ hl.monitor({
 })
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-local function configure_panel(output, cm, bitdepth, icc)
+local function configure_panel(output, cm, icc)
 	hl.monitor({
 		output = output,
 		mode = "preferred",
 		position = "auto",
 		scale = "1.5",
-		bitdepth = bitdepth,
+		bitdepth = 10,
 		cm = cm,
 		icc = icc,
 	})
 end
 
-local function restore_panel()
-	configure_panel(BUILT_IN_OUTPUT, "srgb", 10, "/home/yihao/.local/share/icc/default.icm")
+local function enable_panel_sdr()
+	configure_panel(BUILT_IN_OUTPUT, "srgb", "/home/yihao/.local/share/icc/default.icm")
 end
 
-restore_panel()
+enable_panel_sdr()
 
 ----------------------------
 ---- DISPLAY SHORTCUTS  ----
@@ -94,33 +94,22 @@ local function toggle_built_in_display()
 	hl.monitor({ output = BUILT_IN_OUTPUT, disabled = built_in ~= nil and built_in.enabled })
 end
 
-local switching_hdr = false
 local function toggle_hdr()
-	if switching_hdr then return end
 	local panel = hl.get_monitor(BUILT_IN_OUTPUT)
 	if not panel or not panel.enabled or panel.description == "" or is_lid_closed() then
 		utils.show_osd("Built-in display unavailable")
 		return
 	end
 
-	-- Rules merge by selector. Keep the description rule free of the eDP-1 ICC.
-	local output = "desc:" .. panel.description
-	local enable = panel.cm ~= "hdr" and panel.cm ~= "hdredid"
-	-- 0.57 leaves the previous preset in place when loading ICC. Enter plain
-	-- sRGB first and change depth to force a full gamma ramp update both ways.
-	switching_hdr = true
-	configure_panel(output, "srgb", 8)
-	hl.timer(function()
-		switching_hdr = false
-		local current = hl.get_monitor(BUILT_IN_OUTPUT)
-		if not current or not current.enabled or is_lid_closed() then return end
-		if enable then
-			configure_panel(output, "hdr", 10)
-		else
-			restore_panel()
-		end
-		utils.show_osd(enable and "Switching to HDR" or "Switching to SDR")
-	end, { timeout = 300, type = "oneshot" })
+	-- Hyprland merges by selector and uses the last matching rule. A separate
+	-- description selector keeps HDR from inheriting the eDP-1 ICC profile.
+	if panel.cm == "hdr" or panel.cm == "hdredid" then
+		enable_panel_sdr()
+		utils.show_osd("Switching to SDR")
+	else
+		configure_panel("desc:" .. panel.description, "hdr")
+		utils.show_osd("Switching to HDR")
+	end
 end
 
 local function mirror_screen()
