@@ -44,7 +44,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	match = { class = "eu.betterbird.Betterbird", initial_title = "negative:.*Betterbird|Write.*" },
+	match = { class = "eu.mozilla.Thunderbird", initial_title = "negative:.*Thunderbird|Write.*" },
 	float = true,
 })
 
