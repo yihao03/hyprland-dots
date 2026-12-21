@@ -1,9 +1,15 @@
+local noct_prefix = require("config.constants").noct_prefix
 local M = {}
 
 -- Launch apps in their own systemd scopes within the UWSM session.
 function M.scoped_cmd(cmd) return "runapp " .. cmd end
 
 function M.launch_app(cmd) return hl.dsp.exec_cmd(M.scoped_cmd(cmd)) end
+
+function M.show_osd(text, icon) hl.exec_cmd(noct_prefix .. " osd-show " .. (icon or "info") .. " " .. text) end
+function M.show_notification(summary, text)
+	hl.exec_cmd(string.format(noct_prefix .. ' notification-show "%s" "%s"', summary, text))
+end
 
 M.lt = function(a, b) return a < b end
 M.gt = function(a, b) return a > b end

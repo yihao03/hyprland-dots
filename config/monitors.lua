@@ -3,9 +3,8 @@
 ------------------
 
 local constants = require("config.constants")
+local utils = require("config.utils")
 local main_mod = constants.main_mod
-local noct_prefix = constants.noct_prefix
-local timeout = constants.timeout
 
 local BUILT_IN_OUTPUT = "eDP-1"
 
@@ -58,14 +57,12 @@ local function has_external_monitor(excluded_output)
 	return false
 end
 
-local function notify_no_external_monitor()
-	hl.notification.create({ text = "No external monitor detected", timeout = timeout.medium })
-end
+local function notify_no_external_monitor() utils.show_osd("No external monitor detected", "device-desktop-question") end
 
 hl.bind("switch:on:Lid Switch", function()
 	if not is_lid_closed() then return end
 	if not has_external_monitor() then
-		hl.dispatch(hl.dsp.exec_cmd(noct_prefix .. " session lock-and-suspend"))
+		hl.dispatch(hl.dsp.exec_cmd(constants.noct_prefix .. " session lock-and-suspend"))
 	else
 		hl.monitor({ output = BUILT_IN_OUTPUT, disabled = true })
 	end
@@ -97,15 +94,12 @@ local function mirror_screen()
 
 	local window = hl.get_window("class:at.yrlf.wl_mirror")
 	if window then
-		hl.notification.create({ text = "Stopping screen mirroring", timeout = timeout.medium })
+		utils.show_osd("Stopping screen mirroring", "device-desktop-check")
 		hl.exec_cmd("pkill -9 wl-mirror")
 	else
 		for _, monitor in ipairs(monitors) do
 			if monitor.name ~= BUILT_IN_OUTPUT then
-				hl.notification.create({
-					text = "Starting screen mirroring on " .. monitor.description,
-					timeout = timeout.medium,
-				})
+				utils.show_osd("Starting screen mirroring on " .. monitor.description, "device-desktop-check")
 				hl.exec_cmd("wl-mirror " .. BUILT_IN_OUTPUT, { monitor = monitor.name, fullscreen = true })
 			end
 		end
@@ -129,10 +123,7 @@ hl.bind(main_mod .. " + P", function()
 	for i, b in ipairs(display_binds) do
 		parts[i] = b.key .. ": " .. b.desc
 	end
-	hl.notification.create({
-		text = table.concat(parts, ", "),
-		timeout = timeout.medium,
-	})
+	utils.show_notification("Display control: ", table.concat(parts, "\n"))
 	hl.dispatch(hl.dsp.submap("displayControl"))
 end)
 
@@ -141,10 +132,7 @@ hl.define_submap("displayControl", "reset", function()
 		hl.bind(b.key, b.fn)
 	end
 
-	hl.bind(
-		"catchall",
-		function() hl.notification.create({ text = "Escaping display control", timeout = timeout.medium }) end
-	)
+	hl.bind("catchall", function() utils.show_osd("Escaped display control") end)
 end)
 
 hl.on("monitor.removed", function(monitor)
@@ -155,6 +143,6 @@ hl.on("monitor.removed", function(monitor)
 		hl.monitor({ output = BUILT_IN_OUTPUT, disabled = false })
 		hl.dispatch(hl.dsp.reload_config())
 	elseif not has_external_monitor(monitor.name) then
-		hl.dispatch(hl.dsp.exec_cmd(noct_prefix .. " session lock-and-suspend"))
+		hl.dispatch(hl.dsp.exec_cmd(constants.noct_prefix .. " session lock-and-suspend"))
 	end
 end)
