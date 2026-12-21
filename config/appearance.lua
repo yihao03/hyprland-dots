@@ -48,9 +48,7 @@ hl.config({
 	},
 
 	render = {
-		-- disables gamma correction for the compositor
-		-- needed for night light through wlr-gamma-control to work
-		icc_vcgt_enabled = false,
+		icc_vcgt_enabled = true,
 		cm_auto_hdr = true,
 	},
 
