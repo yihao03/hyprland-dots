@@ -132,3 +132,11 @@ hl.window_rule({
 	match = { title = "Celluloid" },
 	suppress_event = "maximize",
 })
+
+hl.window_rule({
+	match = {
+		initial_class = "GTK Application",
+		initial_title = "SunshineTablet",
+	},
+	float = true,
+})

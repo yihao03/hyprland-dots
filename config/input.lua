@@ -35,3 +35,8 @@ hl.device({
 	kb_options = "caps:swapescape",
 	resolve_binds_by_sym = true,
 })
+
+hl.device({
+	name = "libvirtualhid-pen-tablet",
+	output = "TABLET-1",
+})
