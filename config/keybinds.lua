@@ -291,12 +291,12 @@ hl.bind(
 )
 hl.bind(
 	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd(noct_prefix .. " brightness-up all 5"),
+	hl.dsp.exec_cmd(noct_prefix .. " brightness-up all 2"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86MonBrightnessDown",
-	hl.dsp.exec_cmd(noct_prefix .. " brightness-down all 5"),
+	hl.dsp.exec_cmd(noct_prefix .. " brightness-down all 2"),
 	{ locked = true, repeating = true }
 )
 
