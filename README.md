@@ -139,6 +139,7 @@ workspace. Persistent, named and special workspaces are preserved.
 | Keys | Action |
 | ---- | ------ |
 | `T` | Toggle built-in `eDP-1` (blocked while lid closed) |
+| `H` | Switch the built-in panel between HDR and ICC-calibrated SDR. Both use 10-bit output. Reload restores SDR. |
 | `M` | Mirror `eDP-1` onto externals via `wl-mirror` / stop |
 
 Lid closed + lone panel → lock-and-suspend; docked → disable built-in.

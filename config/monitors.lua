@@ -28,15 +28,23 @@ hl.monitor({
 })
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-hl.monitor({
-	output = BUILT_IN_OUTPUT,
-	mode = "preferred",
-	position = "auto",
-	scale = "1.5",
-	bitdepth = 10,
-	icc = "/home/yihao/.local/share/icc/default.icm",
-	-- cm = "hdr",
-})
+local function configure_panel(output, cm, bitdepth, icc)
+	hl.monitor({
+		output = output,
+		mode = "preferred",
+		position = "auto",
+		scale = "1.5",
+		bitdepth = bitdepth,
+		cm = cm,
+		icc = icc,
+	})
+end
+
+local function restore_panel()
+	configure_panel(BUILT_IN_OUTPUT, "srgb", 10, "/home/yihao/.local/share/icc/default.icm")
+end
+
+restore_panel()
 
 ----------------------------
 ---- DISPLAY SHORTCUTS  ----
@@ -86,6 +94,35 @@ local function toggle_built_in_display()
 	hl.monitor({ output = BUILT_IN_OUTPUT, disabled = built_in ~= nil and built_in.enabled })
 end
 
+local switching_hdr = false
+local function toggle_hdr()
+	if switching_hdr then return end
+	local panel = hl.get_monitor(BUILT_IN_OUTPUT)
+	if not panel or not panel.enabled or panel.description == "" or is_lid_closed() then
+		utils.show_osd("Built-in display unavailable")
+		return
+	end
+
+	-- Rules merge by selector. Keep the description rule free of the eDP-1 ICC.
+	local output = "desc:" .. panel.description
+	local enable = panel.cm ~= "hdr" and panel.cm ~= "hdredid"
+	-- 0.57 leaves the previous preset in place when loading ICC. Enter plain
+	-- sRGB first and change depth to force a full gamma ramp update both ways.
+	switching_hdr = true
+	configure_panel(output, "srgb", 8)
+	hl.timer(function()
+		switching_hdr = false
+		local current = hl.get_monitor(BUILT_IN_OUTPUT)
+		if not current or not current.enabled or is_lid_closed() then return end
+		if enable then
+			configure_panel(output, "hdr", 10)
+		else
+			restore_panel()
+		end
+		utils.show_osd(enable and "Switching to HDR" or "Switching to SDR")
+	end, { timeout = 300, type = "oneshot" })
+end
+
 local function mirror_screen()
 	local monitors = hl.get_monitors()
 	if #monitors == 1 then
@@ -116,6 +153,7 @@ end
 
 local display_binds = {
 	{ key = "T", desc = "Toggle built-in display", fn = toggle_built_in_display },
+	{ key = "H", desc = "Toggle built-in HDR", fn = toggle_hdr },
 	{ key = "M", desc = "Toggle mirroring", fn = mirror_screen },
 }
 
