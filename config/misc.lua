@@ -13,4 +13,8 @@ hl.config({
 		initial_workspace_tracking = 1,
 		focus_on_activate = true,
 	},
+
+	experimental = {
+		wp_cm_1_2 = true,
+	},
 })
